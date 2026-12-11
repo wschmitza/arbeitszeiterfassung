@@ -31,7 +31,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     get<AppDaten>(SCHLUESSEL).then((d) => {
-      setDaten(d ?? beispieldaten())
+      setDaten(d ? { ...d, rechnungen: d.rechnungen ?? [] } : beispieldaten())
       geladen.current = true
     })
   }, [])

@@ -10,7 +10,7 @@ Demo einer Projektzeiterfassung für Teams: Zeiten per Timer oder manuell erfass
 | --- | --- | --- |
 | 1 | Kurzkonzept | fertig |
 | 2 | Grundgerüst, Stammdaten, Timer, manuelle Einträge | fertig |
-| 3 | Auswertung, PDF-Leistungsnachweis, PDF-Rechnung, CSV-Export | offen |
+| 3 | Auswertung, PDF-Leistungsnachweis, PDF-Rechnung, CSV-Export | fertig |
 | 4 | Demo-Feinschliff | offen |
 
 ## Wichtig

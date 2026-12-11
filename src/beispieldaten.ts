@@ -85,6 +85,7 @@ export function beispieldaten(): AppDaten {
     mitarbeiter,
     eintraege,
     timer: [],
+    rechnungen: [],
     einstellungen: {
       standardStundensatz: 100,
       standardTaktung: 15,

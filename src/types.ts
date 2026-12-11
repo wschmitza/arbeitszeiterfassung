@@ -63,6 +63,8 @@ export interface Zeiteintrag {
   minuten: number
   beschreibung: string
   status: EintragStatus
+  /** Gesetzt, sobald der Eintrag in einer Rechnung steht */
+  rechnungId?: string
 }
 
 export interface LaufenderTimer {
@@ -86,6 +88,25 @@ export interface Einstellungen {
   }
 }
 
+export interface Rechnung {
+  id: string
+  /** Fortlaufende Nummer, z. B. RE-2026-0001 */
+  nummer: string
+  /** Rechnungsdatum JJJJ-MM-TT */
+  datum: string
+  kundeId: string
+  /** Leistungszeitraum */
+  von: string
+  bis: string
+  eintragIds: string[]
+  netto: number
+  ustSatz: number
+  ust: number
+  brutto: number
+  /** Stornierte Rechnungen bleiben erhalten, damit die Nummernfolge lückenlos bleibt. */
+  storniert?: boolean
+}
+
 export interface AppDaten {
   version: 1
   kunden: Kunde[]
@@ -95,5 +116,6 @@ export interface AppDaten {
   mitarbeiter: Mitarbeiter[]
   eintraege: Zeiteintrag[]
   timer: LaufenderTimer[]
+  rechnungen: Rechnung[]
   einstellungen: Einstellungen
 }

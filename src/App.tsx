@@ -3,12 +3,16 @@ import { StoreProvider, useIch, useStore } from './store'
 import { Heute } from './screens/Heute'
 import { Zeiten } from './screens/Zeiten'
 import { Stammdaten } from './screens/Stammdaten'
+import { Auswertung } from './screens/Auswertung'
+import { Abrechnung } from './screens/Abrechnung'
 
-type Seite = 'heute' | 'zeiten' | 'stammdaten'
+type Seite = 'heute' | 'zeiten' | 'auswertung' | 'abrechnung' | 'stammdaten'
 
 const SEITEN: Array<{ id: Seite; text: string; symbol: string; nurAbrechner?: boolean }> = [
   { id: 'heute', text: 'Heute', symbol: '⏱' },
   { id: 'zeiten', text: 'Zeiten', symbol: '☰' },
+  { id: 'auswertung', text: 'Auswertung', symbol: '▤', nurAbrechner: true },
+  { id: 'abrechnung', text: 'Abrechnung', symbol: '€', nurAbrechner: true },
   { id: 'stammdaten', text: 'Stammdaten', symbol: '⚙', nurAbrechner: true },
 ]
 
@@ -46,6 +50,8 @@ function Rahmen() {
       <main className="inhalt">
         {aktiv === 'heute' && <Heute />}
         {aktiv === 'zeiten' && <Zeiten />}
+        {aktiv === 'auswertung' && <Auswertung />}
+        {aktiv === 'abrechnung' && <Abrechnung />}
         {aktiv === 'stammdaten' && <Stammdaten />}
       </main>
     </div>

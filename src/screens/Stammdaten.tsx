@@ -412,7 +412,7 @@ function Einstellungen() {
       try {
         const d = JSON.parse(text) as AppDaten
         if (d.version !== 1 || !Array.isArray(d.eintraege)) throw new Error('Format')
-        if (confirm('Alle aktuellen Daten durch die Sicherung ersetzen?')) ersetzen(d)
+        if (confirm('Alle aktuellen Daten durch die Sicherung ersetzen?')) ersetzen({ ...d, rechnungen: d.rechnungen ?? [] })
       } catch {
         alert('Die Datei ist keine gültige Sicherung.')
       }
