@@ -10,15 +10,15 @@ export function beispieldaten(): AppDaten {
     { id: 'k3', name: 'Verein Regionale Ernährung e. V.', anschrift: 'Marktplatz 3, 34567 Beispielhausen', stundensatz: 80 },
   ]
   const projekte = [
-    { id: 'p1', kundeId: 'k1', name: 'Energieberatung 2027', nummer: 'P-2026-01', aktiv: true },
+    { id: 'p1', kundeId: 'k1', name: 'Energieberatung 2027', nummer: 'P-2026-01', kontingentStunden: 20, aktiv: true },
     { id: 'p2', kundeId: 'k1', name: 'Vertragsprüfung Lieferanten', nummer: 'P-2026-02', stundensatz: 150, aktiv: true },
-    { id: 'p3', kundeId: 'k2', name: 'Satzungsänderung', nummer: 'P-2026-03', aktiv: true },
-    { id: 'p4', kundeId: 'k3', name: 'Ernährungsstrategie Landkreis', nummer: 'P-2026-04', aktiv: true },
+    { id: 'p3', kundeId: 'k2', name: 'Satzungsänderung', nummer: 'P-2026-03', kontingentStunden: 4, aktiv: true },
+    { id: 'p4', kundeId: 'k3', name: 'Ernährungsstrategie Landkreis', nummer: 'P-2026-04', kontingentStunden: 30, aktiv: true },
   ]
   const unterprojekte = [
     { id: 'u1', projektId: 'p1', name: 'Bestandsaufnahme' },
     { id: 'u2', projektId: 'p1', name: 'Maßnahmenplan' },
-    { id: 'u3', projektId: 'p4', name: 'Workshops', stundensatz: 90 },
+    { id: 'u3', projektId: 'p4', name: 'Workshops', stundensatz: 90, kontingentStunden: 16 },
     { id: 'u4', projektId: 'p4', name: 'Abschlussbericht' },
   ]
   const taetigkeiten = [

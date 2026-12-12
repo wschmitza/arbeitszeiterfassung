@@ -348,3 +348,18 @@ input::-webkit-date-and-time-value { text-align: left; }
 .sheet-kopf { touch-action: none; cursor: grab; flex-shrink: 0; }
 .sheet-griff { margin: 6px auto 4px; width: 40px; background: var(--leise); opacity: 0.5; }
 .sheet-inhalt { flex: 1; overscroll-behavior: contain; }
+
+/* Stundenkontingente */
+.kontingent { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
+.kontingent-balken { display: block; height: 8px; border-radius: 4px; background: var(--rand); overflow: hidden; }
+.kontingent-balken > span { display: block; height: 100%; border-radius: 4px; background: var(--gruen); transition: width 0.3s; }
+.kontingent.knapp .kontingent-balken > span { background: var(--gelb); }
+.kontingent.ueber .kontingent-balken > span { background: var(--gefahr); }
+.kontingent-text { font-size: 0.8rem; color: var(--leise); font-variant-numeric: tabular-nums; }
+.kontingent.ueber .kontingent-text { color: var(--gefahr); font-weight: 600; }
+.kontingent.kompakt .kontingent-balken { height: 6px; }
+.knopf-kontingent { width: min(280px, 100%); margin-top: 0.25rem; }
+.knopf-kontingent .kontingent-text { text-align: center; }
+.kontingent-liste li { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; }
+.kontingent-liste .unter-eintrag { padding-left: 1rem; }
+.klein-text { font-size: 0.8rem; }

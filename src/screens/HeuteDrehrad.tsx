@@ -7,6 +7,8 @@ import { IconPauseGross, IconPlay, IconPlayGross, IconStopp } from '../icons'
 import { Drehrad, type DrehradEintrag } from '../Drehrad'
 import { eintragAus, fortsetzen, laufzeitMs, pausieren } from '../timer'
 import type { LaufenderTimer } from '../types'
+import { geltendesKontingent } from '../kontingent'
+import { KontingentBalken } from '../KontingentBalken'
 
 type Auswahl = { projektId: string; unterprojektId?: string; taetigkeitId: string }
 
@@ -166,6 +168,17 @@ export function HeuteDrehrad() {
             <span className="leise">Legen Sie zuerst ein Projekt an.</span>
           )}
         </div>
+        {quelle &&
+          (() => {
+            const k = geltendesKontingent(daten, quelle.projektId, quelle.unterprojektId, timer ? Math.round(laufzeitMs(timer, jetzt) / 60000) : 0)
+            return (
+              k && (
+                <div className="knopf-kontingent" title={`Kontingent ${k.ebene}`}>
+                  <KontingentBalken stand={k.stand} />
+                </div>
+              )
+            )
+          })()}
         {timer && (
           <div className="knopfreihe zentriert-reihe">
             <button className="primaer stopp beenden" onClick={beenden}>

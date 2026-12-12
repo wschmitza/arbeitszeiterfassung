@@ -23,6 +23,8 @@ export interface Projekt {
   nummer: string
   stundensatz?: number
   taktung?: Taktung
+  /** Vorgegebenes Stundenkontingent (optional) */
+  kontingentStunden?: number
   aktiv: boolean
 }
 
@@ -31,6 +33,8 @@ export interface Unterprojekt {
   projektId: string
   name: string
   stundensatz?: number
+  /** Vorgegebenes Stundenkontingent (optional) */
+  kontingentStunden?: number
 }
 
 export interface Taetigkeit {

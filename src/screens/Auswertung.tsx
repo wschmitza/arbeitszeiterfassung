@@ -1,6 +1,8 @@
+import { kontingentStand } from '../kontingent'
+import { KontingentBalken } from '../KontingentBalken'
 import { useState } from 'react'
 import { useStore } from '../store'
-import { Karte } from '../components'
+import { Karte, useZuordnungText } from '../components'
 import { bewerte } from '../abrechnung'
 import { dauer, euro, heute } from '../format'
 import { zeitenCsv } from '../export'
@@ -162,6 +164,39 @@ export function Auswertung() {
           {tabelle('Nach Mitarbeiter', mitarbeiter)}
         </>
       )}
+      <Kontingente />
     </>
+  )
+}
+
+/** Übersicht aller Stundenkontingente, unabhängig vom gewählten Zeitraum. */
+function Kontingente() {
+  const { daten } = useStore()
+  const zuordnung = useZuordnungText()
+  const zeilen: Array<{ key: string; text: string; unter: boolean; stand: NonNullable<ReturnType<typeof kontingentStand>> }> = []
+  for (const p of daten.projekte) {
+    const st = kontingentStand(daten, p.id)
+    if (st) zeilen.push({ key: p.id, text: zuordnung(p.id), unter: false, stand: st })
+    for (const u of daten.unterprojekte.filter((x) => x.projektId === p.id)) {
+      const su = kontingentStand(daten, p.id, u.id)
+      if (su) zeilen.push({ key: u.id, text: st ? `› ${u.name}` : zuordnung(p.id, u.id), unter: !!st, stand: su })
+    }
+  }
+  return (
+    <Karte titel="Stundenkontingente">
+      {zeilen.length === 0 ? (
+        <p className="leise">Noch keine Kontingente. Sie lassen sich unter Stammdaten › Projekte festlegen.</p>
+      ) : (
+        <ul className="liste kontingent-liste">
+          {zeilen.map((z) => (
+            <li key={z.key} className={z.unter ? 'unter-eintrag' : ''}>
+              <strong>{z.text}</strong>
+              <KontingentBalken stand={z.stand} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="leise klein-text">Gezählt wird die erfasste Zeit aller Mitarbeiter seit Projektbeginn, vor Taktung.</p>
+    </Karte>
   )
 }

@@ -6,6 +6,8 @@ import { beispieldaten } from '../beispieldaten'
 import { Sheet, useUi } from '../ui'
 import { IconChevron } from '../icons'
 import { DarstellungWahl } from '../DarstellungWahl'
+import { kontingentStand } from '../kontingent'
+import { KontingentBalken } from '../KontingentBalken'
 import { StartseiteWahl } from '../StartseiteWahl'
 import { TAKTUNGEN, type AppDaten, type Kunde, type Mitarbeiter, type Projekt, type Taetigkeit, type Taktung, type Unterprojekt } from '../types'
 
@@ -124,6 +126,26 @@ function SatzFeld({ wert, onChange, hinweis }: { wert?: number; onChange: (n?: n
   )
 }
 
+function StundenFeld({ wert, onChange }: { wert?: number; onChange: (n?: number) => void }) {
+  const [text, setText] = useState(wert === undefined ? '' : String(wert).replace('.', ','))
+  return (
+    <label>
+      Stundenkontingent (optional)
+      <input
+        inputMode="decimal"
+        value={text}
+        placeholder="z. B. 40"
+        onChange={(e) => {
+          setText(e.target.value)
+          const n = optZahl(e.target.value)
+          onChange(n && n > 0 ? n : undefined)
+        }}
+      />
+      <span className="leise klein-text">Vorgegebene Stunden; die App zeigt, wie viele noch verbleiben.</span>
+    </label>
+  )
+}
+
 /* ---------- Kunden ---------- */
 
 function Kunden() {
@@ -213,6 +235,10 @@ function Projekte() {
                         {p.nummer} · {p.name}
                       </strong>
                       {!p.aktiv && <span className="leise">inaktiv</span>}
+                      {(() => {
+                        const st = kontingentStand(daten, p.id)
+                        return st && <KontingentBalken stand={st} kompakt />
+                      })()}
                     </span>
                     <span className="leise rechts-text">{satzText(p.stundensatz)}</span>
                     <IconChevron />
@@ -223,7 +249,13 @@ function Projekte() {
                       .map((u) => (
                         <li key={u.id}>
                           <button className="zeilen-knopf unter" onClick={() => setUpEdit(u)}>
-                            <span className="zeile-text">{u.name}</span>
+                            <span className="zeile-text">
+                              {u.name}
+                              {(() => {
+                                const st = kontingentStand(daten, p.id, u.id)
+                                return st && <KontingentBalken stand={st} kompakt />
+                              })()}
+                            </span>
                             <span className="leise rechts-text">{satzText(u.stundensatz)}</span>
                             <IconChevron />
                           </button>
@@ -272,6 +304,7 @@ function Projekte() {
             <input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
           </label>
           <SatzFeld wert={edit.stundensatz} onChange={(n) => setEdit({ ...edit, stundensatz: n })} hinweis="sonst Satz von Mitarbeiter oder Kunde" />
+          <StundenFeld wert={edit.kontingentStunden} onChange={(n) => setEdit({ ...edit, kontingentStunden: n })} />
           <TaktungFeld wert={edit.taktung} onChange={(t) => setEdit({ ...edit, taktung: t })} leerText="wie beim Kunden" />
           <label className="schalter-zeile">
             <span>Aktiv (in der Zeiterfassung wählbar)</span>
@@ -308,6 +341,7 @@ function Projekte() {
             <input value={upEdit.name} onChange={(e) => setUpEdit({ ...upEdit, name: e.target.value })} />
           </label>
           <SatzFeld wert={upEdit.stundensatz} onChange={(n) => setUpEdit({ ...upEdit, stundensatz: n })} hinweis="sonst Satz des Projekts" />
+          <StundenFeld wert={upEdit.kontingentStunden} onChange={(n) => setUpEdit({ ...upEdit, kontingentStunden: n })} />
         </FormSheet>
       )}
     </>
