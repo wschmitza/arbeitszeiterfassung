@@ -19,5 +19,5 @@ export function anwenden(d: Darstellung) {
   if (d === 'auto') delete document.documentElement.dataset.darstellung
   else document.documentElement.dataset.darstellung = d
   const dunkel = d === 'dunkel' || (d === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dunkel ? '#1b1e22' : '#ffffff')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dunkel ? '#1b1e22' : '#2f5b2f')
 }

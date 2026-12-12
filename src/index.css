@@ -10,6 +10,15 @@
   --warn: #b54708;
   /* Text auf Akzent- und Gefahr-Flächen */
   --auf-akzent: #ffffff;
+  /* Weitere Farben aus dem Mosaik des Ernährungsrats */
+  --gruen: #2f5b2f;
+  --gruen-hell: #e4efe0;
+  --blau: #00589d;
+  --blau-hell: #e0ecf6;
+  --rosa: #ed6f97;
+  --gelb: #ebbf2f;
+  --kopf-hg: #2f5b2f;
+  --kopf-text: #ffffff;
   --radius: 12px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 17px; /* iOS-Standard 17 pt */
@@ -32,6 +41,12 @@
     --gefahr: #f97066;
     --warn: #fdb022;
     --auf-akzent: #2a0014;
+  --gruen: #91cd7b;
+  --gruen-hell: #1f3320;
+  --blau: #6fb3ea;
+  --blau-hell: #14283a;
+  --kopf-hg: #1b1e22;
+  --kopf-text: #eceef1;
   }
 }
 :root[data-darstellung='dunkel'] {
@@ -46,6 +61,12 @@
   --gefahr: #f97066;
   --warn: #fdb022;
   --auf-akzent: #2a0014;
+  --gruen: #91cd7b;
+  --gruen-hell: #1f3320;
+  --blau: #6fb3ea;
+  --blau-hell: #14283a;
+  --kopf-hg: #1b1e22;
+  --kopf-text: #eceef1;
 }
 :root[data-darstellung='hell'] { color-scheme: light; }
 
@@ -265,3 +286,36 @@ button.beenden { display: inline-flex; align-items: center; gap: 0.5rem; }
 .drehraeder { gap: 0; }
 .drehraeder .drehrad-spalte:first-child .drehrad { border-radius: 12px 0 0 12px; }
 .drehraeder .drehrad-spalte:last-child .drehrad { border-radius: 0 12px 12px 0; }
+
+/* Mehr Farbe nach dem Erscheinungsbild des Ernährungsrats */
+.kopf { background: var(--kopf-hg); border-bottom-color: transparent; }
+.kopf .app-name { color: var(--kopf-text); }
+.kopf .profil { background: rgb(255 255 255 / 0.16); color: var(--kopf-text); }
+@media (min-width: 900px) { .kopf { background: var(--karte); border-bottom-color: var(--rand); } .kopf .app-name { color: var(--leise); } .kopf .profil { background: var(--akzent-hell); color: var(--akzent); } }
+
+/* Kartentitel mit kleinem Farbquadrat, Farben wechseln wie im Mosaik */
+.karte-kopf h2 { display: flex; align-items: center; gap: 0.5rem; }
+.karte-kopf h2::before { content: ''; width: 10px; height: 10px; flex-shrink: 0; background: var(--gruen); }
+.inhalt > .karte:nth-of-type(4n+2) .karte-kopf h2::before { background: var(--blau); }
+.inhalt > .karte:nth-of-type(4n+3) .karte-kopf h2::before { background: var(--rosa); }
+.inhalt > .karte:nth-of-type(4n+4) .karte-kopf h2::before { background: var(--gelb); }
+
+/* Großer Knopf mit Mosaik-Quadraten wie auf der Website */
+.grosser-start { position: relative; }
+.grosser-start::before, .grosser-start::after { content: ''; position: absolute; pointer-events: none; z-index: -1; }
+.grosser-start::before { top: 6px; left: calc(50% - 128px); width: 56px; height: 56px; background: linear-gradient(to right, var(--rosa) 50%, var(--gruen) 50%) top / 100% 50% no-repeat, linear-gradient(var(--blau), var(--blau)) bottom left / 50% 50% no-repeat; opacity: 0.9; }
+.grosser-start::after { top: 140px; left: calc(50% + 86px); width: 44px; height: 44px; background: linear-gradient(to right, transparent 50%, var(--gelb) 50%) top / 100% 50% no-repeat, linear-gradient(to right, var(--gruen-hell) 50%, var(--gruen) 50%) bottom / 100% 50% no-repeat; opacity: 0.9; }
+.inhalt { position: relative; z-index: 0; }
+
+/* Zuletzt: Start-Kreise in Grün und Blau */
+.liste li:nth-child(2n+1) .play-kreis { background: var(--gruen); color: var(--karte); }
+.liste li:nth-child(2n) .play-kreis { background: var(--blau); color: var(--karte); }
+
+/* Kennzahlen der Auswertung in den Vereinsfarben */
+.kennzahlen > div { border-top: 4px solid var(--gruen); }
+.kennzahlen > div:nth-child(4n+2) { border-top-color: var(--blau); }
+.kennzahlen > div:nth-child(4n+3) { border-top-color: var(--akzent); }
+.kennzahlen > div:nth-child(4n+4) { border-top-color: var(--gelb); }
+
+/* Aktiver Tab: Beere; Tagessumme in Grün */
+.dauer { color: var(--gruen); font-weight: 600; }
