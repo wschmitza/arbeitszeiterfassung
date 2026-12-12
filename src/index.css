@@ -301,11 +301,10 @@ button.beenden { display: inline-flex; align-items: center; gap: 0.5rem; }
 .inhalt > .karte:nth-of-type(4n+4) .karte-kopf h2::before { background: var(--gelb); }
 
 /* Großer Knopf mit Mosaik-Quadraten wie auf der Website */
-.grosser-start { position: relative; }
+.grosser-start { position: relative; isolation: isolate; } /* eigene Ebene, damit Sheets darüber liegen */
 .grosser-start::before, .grosser-start::after { content: ''; position: absolute; pointer-events: none; z-index: -1; }
 .grosser-start::before { top: 6px; left: calc(50% - 128px); width: 56px; height: 56px; background: linear-gradient(to right, var(--rosa) 50%, var(--gruen) 50%) top / 100% 50% no-repeat, linear-gradient(var(--blau), var(--blau)) bottom left / 50% 50% no-repeat; opacity: 0.9; }
 .grosser-start::after { top: 140px; left: calc(50% + 86px); width: 44px; height: 44px; background: linear-gradient(to right, transparent 50%, var(--gelb) 50%) top / 100% 50% no-repeat, linear-gradient(to right, var(--gruen-hell) 50%, var(--gruen) 50%) bottom / 100% 50% no-repeat; opacity: 0.9; }
-.inhalt { position: relative; z-index: 0; }
 
 /* Zuletzt: Start-Kreise in Grün und Blau */
 .liste li:nth-child(2n+1) .play-kreis { background: var(--gruen); color: var(--karte); }
@@ -334,3 +333,9 @@ button.beenden { display: inline-flex; align-items: center; gap: 0.5rem; }
 .knopf-zeit { font-size: 1.4rem; margin-top: 0.15rem; }
 .grosser-start::after { top: 176px; left: calc(50% + 104px); }
 .grosser-start::before { left: calc(50% - 150px); }
+
+/* iOS: Datums- und Zeitfelder haben eine eigene Mindestbreite und ragen sonst aus dem Sheet */
+input[type='date'], input[type='time'] { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; text-align: left; }
+input::-webkit-date-and-time-value { text-align: left; }
+.sheet-inhalt { overflow-x: hidden; }
+.zeile > *, .filter > * { min-width: 0; }
