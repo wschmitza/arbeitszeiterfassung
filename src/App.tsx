@@ -38,7 +38,7 @@ function Rahmen() {
   return (
     <div className="app">
       <header className="kopf">
-        <span className="app-name">Zeiterfassung</span>
+        <span className="app-name"><span className="mosaik" aria-hidden="true"><i /><i /><i /><i /></span>Zeiterfassung</span>
         <button className="profil" onClick={() => setProfilOffen(true)} aria-label={`Angemeldet als ${ich.name}. Person wechseln`}>
           {initialen(ich.name)}
         </button>

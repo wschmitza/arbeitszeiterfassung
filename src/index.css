@@ -1,11 +1,11 @@
 :root {
-  --hg: #f4f5f7;
+  --hg: #f7f9f9;
   --karte: #ffffff;
-  --text: #1c1f24;
+  --text: #18181b;
   --leise: #5f6673;
   --rand: #e3e5e9;
-  --akzent: #1f6f5c;
-  --akzent-hell: #e3f1ed;
+  --akzent: #a3005c; /* Beere, Ernährungsrat Hannover */
+  --akzent-hell: #f8e6ef;
   --gefahr: #b42318;
   --warn: #b54708;
   /* Text auf Akzent- und Gefahr-Flächen */
@@ -27,11 +27,11 @@
     --text: #eceef1;
     --leise: #9aa1ab;
     --rand: #2c3036;
-    --akzent: #4cb69a;
-    --akzent-hell: #1d3a33;
+    --akzent: #ff7fab;
+    --akzent-hell: #3d1a2c;
     --gefahr: #f97066;
     --warn: #fdb022;
-    --auf-akzent: #0b241d;
+    --auf-akzent: #2a0014;
   }
 }
 :root[data-darstellung='dunkel'] {
@@ -41,11 +41,11 @@
   --text: #eceef1;
   --leise: #9aa1ab;
   --rand: #2c3036;
-  --akzent: #4cb69a;
-  --akzent-hell: #1d3a33;
+  --akzent: #ff7fab;
+  --akzent-hell: #3d1a2c;
   --gefahr: #f97066;
   --warn: #fdb022;
-  --auf-akzent: #0b241d;
+  --auf-akzent: #2a0014;
 }
 :root[data-darstellung='hell'] { color-scheme: light; }
 
@@ -223,3 +223,8 @@ body.sheet-offen { overflow: hidden; }
 .karte { min-width: 0; overflow-wrap: anywhere; }
 .tabelle td:first-child { overflow-wrap: anywhere; }
 @media (max-width: 599px) { .nur-breit { display: none; } .tabelle { font-size: 0.85rem; } }
+
+/* Farbmosaik nach dem Erscheinungsbild des Ernährungsrats (vier Quadrate) */
+.mosaik { display: inline-grid; grid-template-columns: repeat(2, 7px); grid-template-rows: repeat(2, 7px); vertical-align: -1px; margin-right: 6px; }
+.mosaik i:nth-child(1) { background: #ed6f97; } .mosaik i:nth-child(2) { background: #3a5a34; }
+.mosaik i:nth-child(3) { background: #005698; } .mosaik i:nth-child(4) { background: #ebbf2f; }
