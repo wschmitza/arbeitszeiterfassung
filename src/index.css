@@ -339,3 +339,9 @@ input[type='date'], input[type='time'] { min-width: 0; width: 100%; max-width: 1
 input::-webkit-date-and-time-value { text-align: left; }
 .sheet-inhalt { overflow-x: hidden; }
 .zeile > *, .filter > * { min-width: 0; }
+
+/* Sheet: fast bis an den oberen Rand (wie iOS), Kopf zum Herunterziehen */
+@media (max-width: 899px) { .sheet { height: calc(100dvh - env(safe-area-inset-top) - 10px); max-height: none; } }
+.sheet-kopf { touch-action: none; cursor: grab; flex-shrink: 0; }
+.sheet-griff { margin: 6px auto 4px; width: 40px; background: var(--leise); opacity: 0.5; }
+.sheet-inhalt { flex: 1; overscroll-behavior: contain; }

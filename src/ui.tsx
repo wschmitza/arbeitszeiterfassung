@@ -133,9 +133,91 @@ export function Sheet(props: {
     }
   }, [])
 
+  // Herunterziehen zum Schließen, wie bei iOS-Sheets: am Anfasser/Kopf oder im Inhalt, wenn er oben steht
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const hgRef = useRef<HTMLDivElement>(null)
+  const inhaltRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const sheet = sheetRef.current
+    const inhalt = inhaltRef.current
+    if (!sheet || !inhalt) return
+    let start: { y: number; t: number } | null = null
+    let dy = 0
+    const setze = (y: number, animiert: boolean) => {
+      sheet.style.transition = animiert ? 'transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1)' : 'none'
+      sheet.style.transform = y ? `translateY(${y}px)` : ''
+      if (hgRef.current) hgRef.current.style.backgroundColor = `rgb(0 0 0 / ${0.35 * Math.max(0, 1 - y / sheet.offsetHeight)})`
+    }
+    const beginn = (y: number) => {
+      start = { y, t: performance.now() }
+      dy = 0
+    }
+    const bewegen = (y: number) => {
+      if (!start) return false
+      dy = Math.max(0, y - start.y)
+      setze(dy, false)
+      return dy > 0
+    }
+    const ende = () => {
+      if (!start) return
+      const tempo = dy / Math.max(1, performance.now() - start.t)
+      start = null
+      if (dy > sheet.offsetHeight * 0.25 || (dy > 30 && tempo > 0.6)) {
+        setze(sheet.offsetHeight, true)
+        window.setTimeout(() => abbrechen.current(), 200)
+      } else setze(0, true)
+    }
+    // Kopf: Zeigerereignisse (Finger, Maus)
+    const kopf = sheet.querySelector<HTMLElement>('.sheet-kopf')
+    const pDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest('button')) return
+      kopf?.setPointerCapture(e.pointerId)
+      beginn(e.clientY)
+    }
+    const pMove = (e: PointerEvent) => bewegen(e.clientY)
+    kopf?.addEventListener('pointerdown', pDown)
+    kopf?.addEventListener('pointermove', pMove)
+    kopf?.addEventListener('pointerup', ende)
+    kopf?.addEventListener('pointercancel', ende)
+    // Inhalt: nur wenn er ganz oben steht und nach unten gezogen wird
+    let ziehtInhalt = false
+    const tStart = (e: TouchEvent) => {
+      ziehtInhalt = inhalt.scrollTop <= 0
+      if (ziehtInhalt) beginn(e.touches[0].clientY)
+    }
+    const tMove = (e: TouchEvent) => {
+      if (!ziehtInhalt || !start) return
+      if (e.touches[0].clientY - start.y <= 0 && dy === 0) {
+        ziehtInhalt = false
+        start = null
+        return
+      }
+      if (bewegen(e.touches[0].clientY)) e.preventDefault()
+    }
+    const tEnde = () => {
+      if (ziehtInhalt) ende()
+      ziehtInhalt = false
+    }
+    inhalt.addEventListener('touchstart', tStart, { passive: true })
+    inhalt.addEventListener('touchmove', tMove, { passive: false })
+    inhalt.addEventListener('touchend', tEnde)
+    inhalt.addEventListener('touchcancel', tEnde)
+    return () => {
+      kopf?.removeEventListener('pointerdown', pDown)
+      kopf?.removeEventListener('pointermove', pMove)
+      kopf?.removeEventListener('pointerup', ende)
+      kopf?.removeEventListener('pointercancel', ende)
+      inhalt.removeEventListener('touchstart', tStart)
+      inhalt.removeEventListener('touchmove', tMove)
+      inhalt.removeEventListener('touchend', tEnde)
+      inhalt.removeEventListener('touchcancel', tEnde)
+    }
+  }, [])
+
   return (
-    <div className="abdunkeln" onClick={props.onAbbrechen}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-titel" onClick={(e) => e.stopPropagation()}>
+    <div className="abdunkeln" ref={hgRef} onClick={props.onAbbrechen}>
+      <div className="sheet" ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="sheet-titel" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-kopf">
         <div className="sheet-griff" aria-hidden="true" />
         <div className="sheet-leiste">
           {props.onSichern ? (
@@ -156,7 +238,8 @@ export function Sheet(props: {
             </button>
           )}
         </div>
-        <div className="sheet-inhalt">{props.children}</div>
+        </div>
+        <div className="sheet-inhalt" ref={inhaltRef}>{props.children}</div>
       </div>
     </div>
   )
