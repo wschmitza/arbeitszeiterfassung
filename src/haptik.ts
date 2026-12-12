@@ -29,3 +29,45 @@ export function einrasten() {
   }
   if (/iPhone|iPad/.test(navigator.userAgent)) iosSchalter().click()
 }
+
+// Klickgeräusch als Ersatz für die Haptik (abschaltbar unter Einstellungen › Startseite).
+const KLICK = 'zeiterfassung-klick'
+let ctx: AudioContext | null = null
+let zuletzt = 0
+
+export const klickAn = () => localStorage.getItem(KLICK) !== 'aus'
+export const setzeKlick = (an: boolean) => localStorage.setItem(KLICK, an ? 'an' : 'aus')
+
+/** Muss bei einer Berührung aufgerufen werden: iOS gibt Ton erst nach einer Nutzeraktion frei. */
+export function tonFreigeben() {
+  if (!klickAn()) return
+  try {
+    // "ambient": der Lautlos-Schalter des iPhones schaltet den Klick stumm
+    const s = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (s) s.type = 'ambient'
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') void ctx.resume()
+  } catch { /* kein Ton verfügbar */ }
+}
+
+export function klick() {
+  if (!klickAn() || !ctx || ctx.state !== 'running') return
+  const t = ctx.currentTime
+  if (t - zuletzt < 0.03) return
+  zuletzt = t
+  // sehr kurzer, gedämpfter Rauschimpuls wie beim iOS-Picker
+  const laenge = Math.floor(ctx.sampleRate * 0.012)
+  const puffer = ctx.createBuffer(1, laenge, ctx.sampleRate)
+  const d = puffer.getChannelData(0)
+  for (let i = 0; i < laenge; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / laenge, 4)
+  const quelle = ctx.createBufferSource()
+  quelle.buffer = puffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = 3200
+  filter.Q.value = 1.2
+  const lautst = ctx.createGain()
+  lautst.gain.value = 0.35
+  quelle.connect(filter).connect(lautst).connect(ctx.destination)
+  quelle.start(t)
+}

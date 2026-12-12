@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react'
-import { einrasten } from './haptik'
+import { einrasten, klick, tonFreigeben } from './haptik'
 
 export const ZEILE = 44 // Höhe einer Zeile, zugleich Mindest-Tippfläche nach HIG
 const SICHTBAR = 5
@@ -33,6 +33,7 @@ export function Drehrad(props: { label: string; eintraege: DrehradEintrag[]; wer
     if (naechste !== letzte.current) {
       letzte.current = naechste
       einrasten()
+      klick()
     }
   }
   useLayoutEffect(() => {
@@ -85,6 +86,9 @@ export function Drehrad(props: { label: string; eintraege: DrehradEintrag[]; wer
         aria-activedescendant={`dr-${props.label}-${index}`}
         tabIndex={0}
         onScroll={gescrollt}
+        onPointerDown={tonFreigeben}
+        onTouchStart={tonFreigeben}
+        onWheel={tonFreigeben}
         onKeyDown={taste}
         style={{ paddingBlock: ZEILE * 2 }}
       >
