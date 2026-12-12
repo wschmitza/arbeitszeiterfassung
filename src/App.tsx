@@ -101,6 +101,7 @@ function Rahmen() {
           <DarstellungWahl />
           <h2 className="abschnitt">Startseite</h2>
           <StartseiteWahl />
+          <p className="leise zentriert version">Version vom {__STAND__}</p>
         </Sheet>
       )}
     </div>

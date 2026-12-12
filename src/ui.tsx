@@ -167,18 +167,35 @@ export function Sheet(props: {
         window.setTimeout(() => abbrechen.current(), 200)
       } else setze(0, true)
     }
-    // Kopf: Zeigerereignisse (Finger, Maus)
+    // Kopf: Finger über Touch-Ereignisse (zuverlässig in iOS-Safari), Maus über Zeigerereignisse
     const kopf = sheet.querySelector<HTMLElement>('.sheet-kopf')
-    const pDown = (e: PointerEvent) => {
+    const kStart = (e: TouchEvent) => {
       if ((e.target as HTMLElement).closest('button')) return
+      beginn(e.touches[0].clientY)
+    }
+    const kMove = (e: TouchEvent) => {
+      if (!start) return
+      e.preventDefault()
+      bewegen(e.touches[0].clientY)
+    }
+    const pDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('button')) return
       kopf?.setPointerCapture(e.pointerId)
       beginn(e.clientY)
     }
-    const pMove = (e: PointerEvent) => bewegen(e.clientY)
+    const pMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') bewegen(e.clientY)
+    }
+    const pUp = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') ende()
+    }
+    kopf?.addEventListener('touchstart', kStart, { passive: true })
+    kopf?.addEventListener('touchmove', kMove, { passive: false })
+    kopf?.addEventListener('touchend', ende)
+    kopf?.addEventListener('touchcancel', ende)
     kopf?.addEventListener('pointerdown', pDown)
     kopf?.addEventListener('pointermove', pMove)
-    kopf?.addEventListener('pointerup', ende)
-    kopf?.addEventListener('pointercancel', ende)
+    kopf?.addEventListener('pointerup', pUp)
     // Inhalt: nur wenn er ganz oben steht und nach unten gezogen wird
     let ziehtInhalt = false
     const tStart = (e: TouchEvent) => {
@@ -198,15 +215,24 @@ export function Sheet(props: {
       if (ziehtInhalt) ende()
       ziehtInhalt = false
     }
+    const hg = hgRef.current
+    const hgMove = (e: TouchEvent) => {
+      if (e.target === hg) e.preventDefault()
+    }
+    hg?.addEventListener('touchmove', hgMove, { passive: false })
     inhalt.addEventListener('touchstart', tStart, { passive: true })
     inhalt.addEventListener('touchmove', tMove, { passive: false })
     inhalt.addEventListener('touchend', tEnde)
     inhalt.addEventListener('touchcancel', tEnde)
     return () => {
+      kopf?.removeEventListener('touchstart', kStart)
+      kopf?.removeEventListener('touchmove', kMove)
+      kopf?.removeEventListener('touchend', ende)
+      kopf?.removeEventListener('touchcancel', ende)
       kopf?.removeEventListener('pointerdown', pDown)
       kopf?.removeEventListener('pointermove', pMove)
-      kopf?.removeEventListener('pointerup', ende)
-      kopf?.removeEventListener('pointercancel', ende)
+      kopf?.removeEventListener('pointerup', pUp)
+      hg?.removeEventListener('touchmove', hgMove)
       inhalt.removeEventListener('touchstart', tStart)
       inhalt.removeEventListener('touchmove', tMove)
       inhalt.removeEventListener('touchend', tEnde)
