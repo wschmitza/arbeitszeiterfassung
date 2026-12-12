@@ -5,6 +5,7 @@ import { naechsteRechnungsnummer, positionen, summen, UST_SATZ } from '../abrech
 import { datumDE, euro, heute, neueId } from '../format'
 import { leistungsnachweisPdf, rechnungPdf, rechnungsausgangCsv } from '../export'
 import type { Rechnung } from '../types'
+import { useUi } from '../ui'
 
 function vormonat() {
   const d = new Date()
@@ -16,6 +17,7 @@ function vormonat() {
 
 export function Abrechnung() {
   const { daten, aendern } = useStore()
+  const { bestaetigen, melden } = useUi()
   const [kundeId, setKundeId] = useState(daten.kunden[0]?.id ?? '')
   const [von, setVon] = useState(() => {
     const d = new Date()
@@ -31,8 +33,13 @@ export function Abrechnung() {
   const pos = positionen(daten, abrechenbar)
   const s = summen(pos)
 
-  const rechnungErstellen = () => {
-    if (!confirm(`Rechnung über ${euro(s.brutto)} erstellen? Die ${abrechenbar.length} Einträge werden danach gesperrt.`)) return
+  const rechnungErstellen = async () => {
+    const ok = await bestaetigen({
+      titel: `Rechnung über ${euro(s.brutto)} erstellen?`,
+      text: `Die ${abrechenbar.length} Einträge werden danach gesperrt. Eine Rechnung lässt sich nur noch stornieren.`,
+      aktion: 'Erstellen',
+    })
+    if (!ok) return
     const r: Rechnung = {
       id: neueId(),
       nummer: naechsteRechnungsnummer(daten, new Date().getFullYear()),
@@ -54,15 +61,23 @@ export function Abrechnung() {
     }
     aendern(() => neu)
     rechnungPdf(neu, r)
+    melden(`Rechnung ${r.nummer} erstellt, PDF wird geladen`)
   }
 
-  const stornieren = (r: Rechnung) => {
-    if (!confirm(`Rechnung ${r.nummer} stornieren? Die Einträge werden wieder freigegeben.`)) return
+  const stornieren = async (r: Rechnung) => {
+    const ok = await bestaetigen({
+      titel: `Rechnung ${r.nummer} stornieren?`,
+      text: 'Die Rechnung bleibt als storniert erhalten. Ihre Einträge werden wieder freigegeben.',
+      aktion: 'Stornieren',
+      destruktiv: true,
+    })
+    if (!ok) return
     aendern((d) => ({
       ...d,
       rechnungen: d.rechnungen.map((x) => (x.id === r.id ? { ...x, storniert: true } : x)),
       eintraege: d.eintraege.map((e) => (e.rechnungId === r.id ? { ...e, status: 'freigegeben', rechnungId: undefined } : e)),
     }))
+    melden(`Rechnung ${r.nummer} storniert`)
   }
 
   const rechnungen = [...daten.rechnungen].sort((a, b) => b.nummer.localeCompare(a.nummer))
@@ -120,7 +135,7 @@ export function Abrechnung() {
                 <tr>
                   <th>Leistung</th>
                   <th className="r">Std.</th>
-                  <th className="r">Satz</th>
+                  <th className="r nur-breit">Satz</th>
                   <th className="r">Betrag</th>
                 </tr>
               </thead>
@@ -129,22 +144,25 @@ export function Abrechnung() {
                   <tr key={p.text + p.satz}>
                     <td>{p.text}</td>
                     <td className="r">{p.stunden.toLocaleString('de-DE', { maximumFractionDigits: 2 })}</td>
-                    <td className="r">{euro(p.satz)}</td>
+                    <td className="r nur-breit">{euro(p.satz)}</td>
                     <td className="r">{euro(p.betrag)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={3}>Netto</td>
+                  <td colSpan={2} className="fuss-text">Netto</td>
+                  <td className="nur-breit" />
                   <td className="r">{euro(s.netto)}</td>
                 </tr>
                 <tr>
-                  <td colSpan={3}>zzgl. {UST_SATZ} % USt</td>
+                  <td colSpan={2} className="fuss-text">zzgl. {UST_SATZ} % USt</td>
+                  <td className="nur-breit" />
                   <td className="r">{euro(s.ust)}</td>
                 </tr>
                 <tr className="fett">
-                  <td colSpan={3}>Rechnungsbetrag</td>
+                  <td colSpan={2} className="fuss-text">Rechnungsbetrag</td>
+                  <td className="nur-breit" />
                   <td className="r">{euro(s.brutto)}</td>
                 </tr>
               </tfoot>
@@ -152,7 +170,7 @@ export function Abrechnung() {
           </>
         )}
         <div className="knopfreihe abstand">
-          <button className="primaer" disabled={pos.length === 0} onClick={rechnungErstellen}>
+          <button className="primaer" disabled={pos.length === 0} onClick={() => void rechnungErstellen()}>
             Rechnung erstellen (PDF)
           </button>
           <button
@@ -202,7 +220,7 @@ export function Abrechnung() {
                       Nachweis
                     </button>
                     {!r.storniert && (
-                      <button className="klein gefahr" onClick={() => stornieren(r)}>
+                      <button className="klein gefahr" onClick={() => void stornieren(r)}>
                         Storno
                       </button>
                     )}

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useIch, useStore } from '../store'
 import { Karte, ZuordnungFelder, useZuordnungText } from '../components'
+import { Sheet, useUi } from '../ui'
+import { IconChevron } from '../icons'
 import { datumDE, dauer, heute, minutenZwischen, neueId } from '../format'
 import type { Zeiteintrag } from '../types'
 
@@ -17,6 +19,7 @@ export function Zeiten() {
   const ich = useIch()
   const istAbrechner = ich.rolle === 'abrechner'
   const zuordnung = useZuordnungText()
+  const { melden } = useUi()
 
   const [von, setVon] = useState(vorTagen(30))
   const [bis, setBis] = useState(heute())
@@ -60,37 +63,44 @@ export function Zeiten() {
         : [...d.eintraege, { ...e, id: neueId() }],
     }))
     setBearbeiten(null)
+    melden(e.id ? 'Änderungen gesichert' : 'Eintrag gesichert')
   }
 
+  // Löschen ohne Nachfrage, dafür mit "Widerrufen" (alerts.md › Best practices)
   const loeschen = (id: string) => {
-    if (!confirm('Eintrag wirklich löschen?')) return
+    const alt = daten.eintraege.find((x) => x.id === id)
     aendern((d) => ({ ...d, eintraege: d.eintraege.filter((x) => x.id !== id) }))
     setBearbeiten(null)
+    if (alt) melden('Eintrag gelöscht', { text: 'Widerrufen', ausfuehren: () => aendern((d) => ({ ...d, eintraege: [...d.eintraege, alt] })) })
   }
 
   const offeneIds = sichtbar.filter((e) => e.status === 'offen').map((e) => e.id)
-  const alleFreigeben = () =>
+  const alleFreigeben = () => {
+    const ids = [...offeneIds]
     aendern((d) => ({
       ...d,
-      eintraege: d.eintraege.map((x) => (offeneIds.includes(x.id) ? { ...x, status: 'freigegeben' } : x)),
+      eintraege: d.eintraege.map((x) => (ids.includes(x.id) ? { ...x, status: 'freigegeben' } : x)),
     }))
-
-  if (bearbeiten) {
-    return (
-      <EintragFormular
-        eintrag={bearbeiten}
-        istAbrechner={istAbrechner}
-        onSpeichern={speichern}
-        onAbbrechen={() => setBearbeiten(null)}
-        onLoeschen={bearbeiten.id ? () => loeschen(bearbeiten.id) : undefined}
-      />
-    )
+    melden(`${ids.length} Einträge freigegeben`, {
+      text: 'Widerrufen',
+      ausfuehren: () =>
+        aendern((d) => ({ ...d, eintraege: d.eintraege.map((x) => (ids.includes(x.id) ? { ...x, status: 'offen' } : x)) })),
+    })
   }
 
   return (
     <>
+      {bearbeiten && (
+        <EintragFormular
+          eintrag={bearbeiten}
+          istAbrechner={istAbrechner}
+          onSpeichern={speichern}
+          onAbbrechen={() => setBearbeiten(null)}
+          onLoeschen={bearbeiten.id ? () => loeschen(bearbeiten.id) : undefined}
+        />
+      )}
       <Karte
-        titel="Zeiten"
+        titel="Filter"
         aktion={
           <button className="primaer" onClick={neu}>
             + Eintrag
@@ -151,6 +161,9 @@ export function Zeiten() {
                   key={e.id}
                   className={darfBearbeiten(e) ? 'klickbar' : ''}
                   onClick={() => darfBearbeiten(e) && setBearbeiten(e)}
+                  role={darfBearbeiten(e) ? 'button' : undefined}
+                  tabIndex={darfBearbeiten(e) ? 0 : undefined}
+                  onKeyDown={(k) => k.key === 'Enter' && darfBearbeiten(e) && setBearbeiten(e)}
                 >
                   <div>
                     <strong>{zuordnung(e.projektId, e.unterprojektId)}</strong>
@@ -165,6 +178,7 @@ export function Zeiten() {
                     <span className="dauer">{dauer(e.minuten)}</span>
                     <span className={`status ${e.status}`}>{STATUS_TEXT[e.status]}</span>
                   </div>
+                  {darfBearbeiten(e) && <IconChevron />}
                 </li>
               ))}
             </ul>
@@ -201,7 +215,12 @@ function EintragFormular(props: {
     })
 
   return (
-    <Karte titel={props.eintrag.id ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}>
+    <Sheet
+      titel={props.eintrag.id ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}
+      onAbbrechen={props.onAbbrechen}
+      onSichern={speichern}
+      sichernAktiv={!!gueltig}
+    >
       <div className="formular">
         {props.istAbrechner && (
           <label>
@@ -221,10 +240,10 @@ function EintragFormular(props: {
           <input type="date" value={e.datum} onChange={(x) => setE({ ...e, datum: x.target.value })} />
         </label>
         <div className="umschalter">
-          <button className={modus === 'uhrzeit' ? 'aktiv' : ''} onClick={() => setModus('uhrzeit')}>
+          <button className={modus === 'uhrzeit' ? 'aktiv' : ''} aria-pressed={modus === 'uhrzeit'} onClick={() => setModus('uhrzeit')}>
             Von–bis
           </button>
-          <button className={modus === 'dauer' ? 'aktiv' : ''} onClick={() => setModus('dauer')}>
+          <button className={modus === 'dauer' ? 'aktiv' : ''} aria-pressed={modus === 'dauer'} onClick={() => setModus('dauer')}>
             Dauer
           </button>
         </div>
@@ -259,18 +278,13 @@ function EintragFormular(props: {
             </select>
           </label>
         )}
-        <div className="knopfreihe">
-          <button className="primaer" disabled={!gueltig} onClick={speichern}>
-            Speichern
+        {!gueltig && <p className="leise">Zum Sichern fehlen Projekt, Tätigkeit oder eine Dauer.</p>}
+        {props.onLoeschen && (
+          <button className="gefahr breit" onClick={props.onLoeschen}>
+            Eintrag löschen
           </button>
-          <button onClick={props.onAbbrechen}>Abbrechen</button>
-          {props.onLoeschen && (
-            <button className="gefahr" onClick={props.onLoeschen}>
-              Löschen
-            </button>
-          )}
-        </div>
+        )}
       </div>
-    </Karte>
+    </Sheet>
   )
 }

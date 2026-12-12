@@ -1,59 +1,105 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { StoreProvider, useIch, useStore } from './store'
+import { Sheet, UiProvider } from './ui'
 import { Heute } from './screens/Heute'
 import { Zeiten } from './screens/Zeiten'
 import { Stammdaten } from './screens/Stammdaten'
 import { Auswertung } from './screens/Auswertung'
 import { Abrechnung } from './screens/Abrechnung'
+import { DarstellungWahl } from './DarstellungWahl'
+import { IconAbrechnung, IconAuswertung, IconHeute, IconStammdaten, IconZeiten } from './icons'
 
 type Seite = 'heute' | 'zeiten' | 'auswertung' | 'abrechnung' | 'stammdaten'
 
-const SEITEN: Array<{ id: Seite; text: string; symbol: string; nurAbrechner?: boolean }> = [
-  { id: 'heute', text: 'Heute', symbol: '⏱' },
-  { id: 'zeiten', text: 'Zeiten', symbol: '☰' },
-  { id: 'auswertung', text: 'Auswertung', symbol: '▤', nurAbrechner: true },
-  { id: 'abrechnung', text: 'Abrechnung', symbol: '€', nurAbrechner: true },
-  { id: 'stammdaten', text: 'Stammdaten', symbol: '⚙', nurAbrechner: true },
+const SEITEN: Array<{ id: Seite; text: string; Icon: ComponentType<{ gefuellt?: boolean }>; nurAbrechner?: boolean }> = [
+  { id: 'heute', text: 'Heute', Icon: IconHeute },
+  { id: 'zeiten', text: 'Zeiten', Icon: IconZeiten },
+  { id: 'auswertung', text: 'Auswertung', Icon: IconAuswertung, nurAbrechner: true },
+  { id: 'abrechnung', text: 'Abrechnung', Icon: IconAbrechnung, nurAbrechner: true },
+  { id: 'stammdaten', text: 'Stammdaten', Icon: IconStammdaten, nurAbrechner: true },
 ]
 
+export const initialen = (name: string) =>
+  name
+    .split(' ')
+    .map((t) => t[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
 function Rahmen() {
-  const { daten, sitzung, setSitzung } = useStore()
+  const { daten, setSitzung } = useStore()
   const ich = useIch()
   const [seite, setSeite] = useState<Seite>('heute')
+  const [profilOffen, setProfilOffen] = useState(false)
   const erlaubt = SEITEN.filter((s) => !s.nurAbrechner || ich.rolle === 'abrechner')
-  const aktiv = erlaubt.some((s) => s.id === seite) ? seite : 'heute'
+  const aktiv = erlaubt.find((s) => s.id === seite) ?? erlaubt[0]
 
   return (
     <div className="app">
       <header className="kopf">
-        <h1>Zeiterfassung</h1>
-        <label className="nutzer" title="Simulierter Login: Person wechseln">
-          <select value={sitzung.mitarbeiterId} onChange={(e) => setSitzung({ mitarbeiterId: e.target.value })}>
-            {daten.mitarbeiter.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({m.rolle === 'abrechner' ? 'Abrechner' : 'Mitarbeiter'})
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="app-name">Zeiterfassung</span>
+        <button className="profil" onClick={() => setProfilOffen(true)} aria-label={`Angemeldet als ${ich.name}. Person wechseln`}>
+          {initialen(ich.name)}
+        </button>
       </header>
 
-      <nav className="navigation">
+      <nav className="navigation" aria-label="Bereiche">
         {erlaubt.map((s) => (
-          <button key={s.id} className={aktiv === s.id ? 'aktiv' : ''} onClick={() => setSeite(s.id)}>
-            <span className="symbol">{s.symbol}</span>
+          <button
+            key={s.id}
+            className={aktiv.id === s.id ? 'aktiv' : ''}
+            aria-current={aktiv.id === s.id ? 'page' : undefined}
+            onClick={() => setSeite(s.id)}
+          >
+            <s.Icon gefuellt={aktiv.id === s.id} />
             <span>{s.text}</span>
           </button>
         ))}
       </nav>
 
       <main className="inhalt">
-        {aktiv === 'heute' && <Heute />}
-        {aktiv === 'zeiten' && <Zeiten />}
-        {aktiv === 'auswertung' && <Auswertung />}
-        {aktiv === 'abrechnung' && <Abrechnung />}
-        {aktiv === 'stammdaten' && <Stammdaten />}
+        <h1 className="grosser-titel">{aktiv.text}</h1>
+        {aktiv.id === 'heute' && <Heute />}
+        {aktiv.id === 'zeiten' && <Zeiten />}
+        {aktiv.id === 'auswertung' && <Auswertung />}
+        {aktiv.id === 'abrechnung' && <Abrechnung />}
+        {aktiv.id === 'stammdaten' && <Stammdaten />}
       </main>
+
+      {profilOffen && (
+        <Sheet titel="Profil" onAbbrechen={() => setProfilOffen(false)}>
+          <p className="leise">Die Demo hat keine Anmeldung. Wählen Sie, aus wessen Sicht Sie die App sehen.</p>
+          <ul className="liste gruppe">
+            {daten.mitarbeiter.map((m) => (
+              <li key={m.id}>
+                <button
+                  className="zeilen-knopf"
+                  onClick={() => {
+                    setSitzung({ mitarbeiterId: m.id })
+                    setProfilOffen(false)
+                  }}
+                >
+                  <span className="profil klein-profil" aria-hidden="true">
+                    {initialen(m.name)}
+                  </span>
+                  <span className="zeile-text">
+                    <strong>{m.name}</strong>
+                    <span className="leise">{m.rolle === 'abrechner' ? 'Abrechner' : 'Mitarbeiter'}</span>
+                  </span>
+                  {m.id === ich.id && (
+                    <span className="haken" aria-label="ausgewählt">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <h2 className="abschnitt">Darstellung</h2>
+          <DarstellungWahl />
+        </Sheet>
+      )}
     </div>
   )
 }
@@ -61,7 +107,9 @@ function Rahmen() {
 export default function App() {
   return (
     <StoreProvider>
-      <Rahmen />
+      <UiProvider>
+        <Rahmen />
+      </UiProvider>
     </StoreProvider>
   )
 }
