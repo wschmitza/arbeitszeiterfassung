@@ -228,3 +228,31 @@ body.sheet-offen { overflow: hidden; }
 .mosaik { display: inline-grid; grid-template-columns: repeat(2, 7px); grid-template-rows: repeat(2, 7px); vertical-align: -1px; margin-right: 6px; }
 .mosaik i:nth-child(1) { background: #ed6f97; } .mosaik i:nth-child(2) { background: #3a5a34; }
 .mosaik i:nth-child(3) { background: #005698; } .mosaik i:nth-child(4) { background: #ebbf2f; }
+
+/* Startseite „Drehrad“: großer Knopf nach der Skizze des Vorstands */
+.grosser-start { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 0.5rem 0 0.25rem; text-align: center; }
+.grosser-knopf { width: 184px; height: 184px; border-radius: 50%; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; background: var(--akzent); color: var(--auf-akzent); box-shadow: 0 10px 30px color-mix(in srgb, var(--akzent) 35%, transparent); transition: transform 0.12s, background 0.2s; }
+.grosser-knopf:active { transform: scale(0.96); }
+.grosser-knopf.bereit svg { margin-left: 8px; }
+.grosser-knopf.pausiert { background: var(--karte); color: var(--akzent); border: 3px solid var(--akzent); box-shadow: none; }
+.grosser-knopf:disabled { opacity: 0.4; box-shadow: none; }
+.knopf-zeit { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.knopf-hinweis { display: flex; flex-direction: column; gap: 0.15rem; max-width: 100%; }
+button.beenden { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+/* Drehrad (iOS-Picker) */
+.drehraeder { display: flex; gap: 0.5rem; }
+.drehrad-spalte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.drehrad-spalte.breit { flex: 1.5; }
+.drehrad-titel { font-size: 0.8rem; color: var(--leise); text-align: center; }
+.drehrad { position: relative; }
+.drehrad-band { position: absolute; left: 0; right: 0; background: var(--akzent-hell); border-radius: 10px; pointer-events: none; }
+.drehrad-rolle { position: relative; height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; box-sizing: border-box;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.drehrad-rolle::-webkit-scrollbar { display: none; }
+.drehrad-rolle:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; border-radius: 10px; }
+.drehrad-zeile { scroll-snap-align: center; display: flex; align-items: center; justify-content: center; padding: 0 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--leise); cursor: pointer; user-select: none; }
+.drehrad-zeile.eingerueckt { font-size: 0.9rem; }
+.drehrad-zeile.gewaehlt { color: var(--text); font-weight: 600; }
+.drehrad-zeile { display: block; line-height: 44px; text-align: center; }
+.drehrad-beschreibung { margin-top: 1rem; }

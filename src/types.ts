@@ -75,6 +75,10 @@ export interface LaufenderTimer {
   beschreibung: string
   /** Startzeitpunkt als ISO-String. Der Timer läuft so auch bei geschlossenem Browser weiter. */
   start: string
+  /** Gesetzt, solange der Timer pausiert ist (ISO-String) */
+  pausiertSeit?: string
+  /** Summe aller beendeten Pausen in Millisekunden */
+  pausenMs?: number
 }
 
 export interface Einstellungen {

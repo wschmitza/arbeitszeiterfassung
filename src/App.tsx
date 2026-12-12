@@ -7,6 +7,7 @@ import { Stammdaten } from './screens/Stammdaten'
 import { Auswertung } from './screens/Auswertung'
 import { Abrechnung } from './screens/Abrechnung'
 import { DarstellungWahl } from './DarstellungWahl'
+import { StartseiteWahl } from './StartseiteWahl'
 import { IconAbrechnung, IconAuswertung, IconHeute, IconStammdaten, IconZeiten } from './icons'
 
 type Seite = 'heute' | 'zeiten' | 'auswertung' | 'abrechnung' | 'stammdaten'
@@ -98,6 +99,8 @@ function Rahmen() {
           </ul>
           <h2 className="abschnitt">Darstellung</h2>
           <DarstellungWahl />
+          <h2 className="abschnitt">Startseite</h2>
+          <StartseiteWahl />
         </Sheet>
       )}
     </div>

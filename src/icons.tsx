@@ -62,3 +62,22 @@ export const IconPlay = () => (
     <path d="M3 1.8v10.4a.6.6 0 0 0 .9.5l8.6-5.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5z" fill="currentColor" />
   </svg>
 )
+
+export const IconPlayGross = () => (
+  <svg width="56" height="56" viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3.5 1.8v10.4a.6.6 0 0 0 .9.5l8.1-5.2a.6.6 0 0 0 0-1L4.4 1.3a.6.6 0 0 0-.9.5z" fill="currentColor" />
+  </svg>
+)
+
+export const IconPauseGross = () => (
+  <svg width="48" height="48" viewBox="0 0 14 14" aria-hidden="true">
+    <rect x="2.5" y="1.5" width="3.2" height="11" rx="0.8" fill="currentColor" />
+    <rect x="8.3" y="1.5" width="3.2" height="11" rx="0.8" fill="currentColor" />
+  </svg>
+)
+
+export const IconStopp = () => (
+  <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+    <rect x="2" y="2" width="10" height="10" rx="1.5" fill="currentColor" />
+  </svg>
+)

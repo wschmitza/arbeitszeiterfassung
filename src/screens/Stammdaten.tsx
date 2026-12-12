@@ -6,6 +6,7 @@ import { beispieldaten } from '../beispieldaten'
 import { Sheet, useUi } from '../ui'
 import { IconChevron } from '../icons'
 import { DarstellungWahl } from '../DarstellungWahl'
+import { StartseiteWahl } from '../StartseiteWahl'
 import { TAKTUNGEN, type AppDaten, type Kunde, type Mitarbeiter, type Projekt, type Taetigkeit, type Taktung, type Unterprojekt } from '../types'
 
 type Bereich = 'kunden' | 'projekte' | 'taetigkeiten' | 'mitarbeiter' | 'einstellungen'
@@ -468,6 +469,9 @@ function Einstellungen() {
     <>
       <Karte titel="Darstellung">
         <DarstellungWahl />
+      </Karte>
+      <Karte titel="Startseite">
+        <StartseiteWahl />
       </Karte>
       <Karte titel="Abrechnung">
         <div className="formular">
