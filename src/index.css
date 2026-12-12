@@ -2,15 +2,17 @@
   --hg: #f4f5f7;
   --karte: #ffffff;
   --text: #1c1f24;
-  --leise: #6b7280;
+  --leise: #5f6673;
   --rand: #e3e5e9;
   --akzent: #1f6f5c;
   --akzent-hell: #e3f1ed;
   --gefahr: #b42318;
   --warn: #b54708;
+  /* Text auf Akzent- und Gefahr-Flächen */
+  --auf-akzent: #ffffff;
   --radius: 12px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 16px;
+  font-size: 17px; /* iOS-Standard 17 pt */
   color: var(--text);
   background: var(--hg);
   -webkit-text-size-adjust: 100%;
@@ -27,6 +29,7 @@
     --akzent-hell: #1d3a33;
     --gefahr: #f97066;
     --warn: #fdb022;
+    --auf-akzent: #0b241d;
   }
 }
 
@@ -61,14 +64,14 @@ h2 { font-size: 1rem; }
 .leise { color: var(--leise); font-size: 0.875rem; }
 .zentriert { text-align: center; }
 
-button, .knopf { font: inherit; padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid var(--rand); background: var(--karte); color: var(--text); cursor: pointer; }
+button, .knopf { font: inherit; min-height: 44px; padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid var(--rand); background: var(--karte); color: var(--text); cursor: pointer; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
-button.primaer { background: var(--akzent); border-color: var(--akzent); color: #fff; font-weight: 600; }
+button.primaer { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); font-weight: 600; }
 button.gefahr { color: var(--gefahr); }
 button.leise { border-color: transparent; background: none; }
-button.klein { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+button.klein { min-height: 36px; padding: 0.25rem 0.7rem; font-size: 0.85rem; }
 
-input, select { font: inherit; width: 100%; padding: 0.55rem 0.65rem; border: 1px solid var(--rand); border-radius: 8px; background: var(--karte); color: var(--text); }
+input, select { font: inherit; min-height: 44px; width: 100%; padding: 0.55rem 0.65rem; border: 1px solid var(--rand); border-radius: 8px; background: var(--karte); color: var(--text); }
 label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; color: var(--leise); }
 label.checkbox { flex-direction: row; align-items: center; gap: 0.5rem; color: var(--text); }
 label.checkbox input { width: auto; }
@@ -104,7 +107,7 @@ label.checkbox input { width: auto; }
 .stoppuhr { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--akzent); }
 .timer-info { display: flex; flex-direction: column; gap: 0.2rem; }
 button.start, button.stopp { font-size: 1.1rem; padding: 0.8rem 2.5rem; }
-button.stopp { background: var(--gefahr); border-color: var(--gefahr); }
+button.stopp { background: var(--gefahr); border-color: var(--gefahr); color: var(--auf-akzent); }
 
 /* ---------- Auswertung und Abrechnung ---------- */
 .tabelle { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -121,6 +124,6 @@ button.stopp { background: var(--gefahr); border-color: var(--gefahr); }
 .abstand { margin-top: 1rem; }
 .durch { text-decoration: line-through; }
 .status.abgerechnet { background: var(--hg); color: var(--leise); }
-@media (max-width: 899px) { .navigation button { font-size: 0.68rem; padding: 0.45rem 0.1rem; } }
+@media (max-width: 899px) { .navigation button { font-size: 0.65rem; padding: 0.45rem 0.1rem; } } /* 0.65 × 17 px = 11 px, iOS-Minimum */
 .rechts .knopfreihe { flex-wrap: nowrap; gap: 0.3rem; }
 .karte-kopf button { white-space: nowrap; }
