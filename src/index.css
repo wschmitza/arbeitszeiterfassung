@@ -319,3 +319,18 @@ button.beenden { display: inline-flex; align-items: center; gap: 0.5rem; }
 
 /* Aktiver Tab: Beere; Tagessumme in Grün */
 .dauer { color: var(--gruen); font-weight: 600; }
+
+/* Kunden-Walze über Projekt und Tätigkeit; Kunde im großen Knopf */
+.kunden-walze { margin-bottom: 0.75rem; }
+.kunden-walze .drehrad { border-radius: 12px !important; }
+.grosser-knopf { width: 232px; height: 232px; gap: 0.25rem; }
+.grosser-knopf svg { width: 40px; height: 40px; }
+.grosser-knopf.bereit svg { margin-left: 6px; }
+.knopf-text { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; max-width: 176px; line-height: 1.2; text-align: center; }
+.knopf-text > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.knopf-kunde { font-size: 0.8rem; font-weight: 700; -webkit-line-clamp: 2 !important; }
+.knopf-projekt { font-size: 0.75rem; -webkit-line-clamp: 2 !important; }
+.knopf-taetigkeit { font-size: 0.75rem; opacity: 0.85; }
+.knopf-zeit { font-size: 1.4rem; margin-top: 0.15rem; }
+.grosser-start::after { top: 176px; left: calc(50% + 104px); }
+.grosser-start::before { left: calc(50% - 150px); }
